@@ -52,6 +52,11 @@ button:disabled{opacity:.5;cursor:default}
 .cd{text-align:center;border-radius:12px;padding:10px;margin:8px 0;border:1px solid var(--bd);background:var(--bg)}
 .cd b{font-size:26px;display:block;font-variant-numeric:tabular-nums}.cd span{font-size:13px;color:var(--mu)}
 .cd.last,.cd.closed{border-color:var(--bad);color:var(--bad)}
+/* ultima ora: il timer pulsa */
+.cd.last{animation:cdp 1s ease-in-out infinite}
+.cd.last b{text-shadow:0 0 10px rgba(192,57,43,.35)}
+@keyframes cdp{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(192,57,43,.45)}50%{transform:scale(1.035);box-shadow:0 0 0 10px rgba(192,57,43,0)}}
+@media (prefers-reduced-motion:reduce){.cd.last{animation:none}}
 .ok{border-color:var(--ac)}.no{border:2px solid var(--bad);text-align:center}
 .mg.p{border-color:var(--bd)}
 .mg{border:1px solid var(--ac);border-radius:10px;padding:8px;margin:6px 0}
