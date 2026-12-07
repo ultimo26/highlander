@@ -43,6 +43,15 @@ button:disabled{opacity:.5;cursor:default}
 .side div{padding:3px 0;border-top:1px solid var(--bd);overflow-wrap:anywhere;text-decoration:none}
 .side .sp{color:var(--ac);font-weight:700}
 .teams button.pend{outline:2px dashed var(--ac);outline-offset:-2px}
+/* pulsanti squadre: effetto 3D (rilievo, si abbassano al tocco, la scelta resta "premuta") */
+.teams{--e:rgba(0,0,0,.22);padding-bottom:5px}
+:root[data-theme="dark"] .teams{--e:rgba(0,0,0,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .teams{--e:rgba(0,0,0,.6)}}
+.teams button{font-weight:700;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),var(--card);box-shadow:0 4px 0 var(--e),0 7px 10px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}
+.teams button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--e),0 2px 4px rgba(0,0,0,.14),inset 0 2px 4px rgba(0,0,0,.14)}
+.teams button.sel{background:linear-gradient(180deg,rgba(0,0,0,.14),rgba(255,255,255,.08)),var(--ac);transform:translateY(3px);box-shadow:0 1px 0 var(--e),inset 0 3px 7px rgba(0,0,0,.3)}
+.teams button.used,.teams button:disabled{box-shadow:none;transform:none;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){.teams button{transition:none}}
 .sendbar{position:sticky;bottom:0;background:var(--card);padding:8px 0 env(safe-area-inset-bottom,0px);margin-top:10px}
 .sendbar p{margin:4px 0 0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)}
