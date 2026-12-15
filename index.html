@@ -687,7 +687,7 @@ try{const cv=document.getElementById('ball3d');if(!cv)return;
      deco     : 'cappello-natale'  = cappello da Babbo Natale disegnato
                 'cappello-festa'   = cappellino da festa disegnato
                 oppure QUALSIASI EMOJI che vuoi, anche più di una (es. '🎆🥂')
-   Vale il primo evento della lista che corrisponde a oggi. Per provare subito:
+   Vale il primo evento della lista che corrisponde a oggi. Se l'admin imposta gli eventi dal pannello (Altro → Decorazione del pallone), quelli hanno la precedenza su questa lista. Per provare subito:
    aggiungi all'indirizzo  ?deco=🎃   oppure  ?deco=cappello-natale
    ===================================================================== */
 const EVENTI=[
@@ -699,20 +699,26 @@ const EVENTI=[
 ];
 (function(){
  const HAT_NATALE="<svg aria-hidden=\"true\" viewBox=\"0 0 100 80\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"hr\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff6a5c\"/><stop offset=\".45\" stop-color=\"#e3171f\"/><stop offset=\"1\" stop-color=\"#8d0b12\"/></linearGradient><radialGradient id=\"hw\" cx=\".4\" cy=\".3\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\".7\" stop-color=\"#eef2f6\"/><stop offset=\"1\" stop-color=\"#bfc9d4\"/></radialGradient></defs><path d=\"M13 56C14 26 36 8 63 11C79 13 90 25 92 42L88 56Z\" fill=\"url(#hr)\"/><path d=\"M20 50C23 30 38 16 58 14\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".38\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"92\" cy=\"44\" r=\"9\" fill=\"url(#hw)\"/><circle cx=\"89\" cy=\"41\" r=\"3\" fill=\"#fff\" opacity=\".8\"/><rect x=\"5\" y=\"50\" width=\"90\" height=\"21\" rx=\"10.5\" fill=\"url(#hw)\"/><path d=\"M12 66C30 71 70 71 88 66\" fill=\"none\" stroke=\"#a9b6c4\" stroke-opacity=\".55\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",HAT_FESTA="<svg viewBox=\"0 0 100 80\" aria-hidden=\"true\"><defs><linearGradient id=\"pf\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd84d\"/><stop offset=\".5\" stop-color=\"#ff9f1a\"/><stop offset=\"1\" stop-color=\"#d4640a\"/></linearGradient><radialGradient id=\"pw\" cx=\".4\" cy=\".3\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#c9d2dc\"/></radialGradient></defs><path d=\"M50 4L86 70H14Z\" fill=\"url(#pf)\"/><path d=\"M38 38L62 38L68 50L32 50Z\" fill=\"#e8267a\" opacity=\".85\"/><path d=\"M27 60L73 60L77 68L23 68Z\" fill=\"#2a8ee8\" opacity=\".85\"/><path d=\"M50 4L40 40\" stroke=\"#fff\" stroke-opacity=\".4\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"6\" r=\"6.5\" fill=\"url(#pw)\"/></svg>";
+ function remoto(){try{if(typeof stD!=='undefined'&&stD&&stD.dc!==undefined){try{localStorage.setItem('uipdc',JSON.stringify(stD.dc))}catch(e){}return stD.dc}}catch(e){}
+  try{const c=localStorage.getItem('uipdc');if(c)return JSON.parse(c)}catch(e){}return null}
  function scelta(){
   try{const q=new URLSearchParams(location.search).get('deco');if(q)return q}catch(e){}
+  let lista=EVENTI;const r=remoto();
+  if(r){if(r.o)return '';if(Array.isArray(r.e))lista=r.e.map(x=>({dal:x[0],al:x[1],deco:x[2]}))}
   const d=new Date(),z=n=>('0'+n).slice(-2),md=z(d.getMonth()+1)+'-'+z(d.getDate()),ymd=d.getFullYear()+'-'+md;
-  for(const e of EVENTI){const a=String(e.dal),b=String(e.al);let ok;
+  for(const e of lista){const a=String(e.dal),b=String(e.al);let ok;
    if(a.length===10)ok=ymd>=a&&ymd<=b;else ok=a<=b?(md>=a&&md<=b):(md>=a||md<=b);
    if(ok)return e.deco}
   return ''}
+ let cur=null;
  function mostra(){const el=document.getElementById('bdeco'),hd=document.querySelector('.hd');if(!el)return;
-  const s=scelta();el.className='bdeco';el.innerHTML='';if(hd)hd.classList.remove('deco');if(!s)return;
+  const s=scelta();if(s===cur)return;cur=s;
+  el.className='bdeco';el.innerHTML='';if(hd)hd.classList.remove('deco');if(!s)return;
   if(hd)hd.classList.add('deco');
   if(s==='cappello-natale'){el.classList.add('hat');el.innerHTML=HAT_NATALE}
   else if(s==='cappello-festa'){el.classList.add('hat');el.innerHTML=HAT_FESTA}
   else{el.classList.add('em');el.textContent=s}}
- mostra();document.addEventListener('visibilitychange',()=>{if(!document.hidden)mostra()});
+ mostra();setInterval(mostra,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mostra()});
 })();
 </script>
 </body>
