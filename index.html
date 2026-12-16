@@ -724,9 +724,13 @@ function bgCss(){if(document.getElementById('bgcss'))return;const s=document.cre
  for(const k in BGS){const d=BGS[k];if(k&&d.c)t+='html[data-bg="'+k+'"]{background-image:'+d.c+';'+(d.x||'')+'}'}
  s.textContent=t;document.head.appendChild(s)}
 function bgStop(){if(_bg.raf)cancelAnimationFrame(_bg.raf);_bg.raf=0;if(_bg.rs)removeEventListener('resize',_bg.rs);_bg.rs=null;if(_bg.cv){_bg.cv.remove();_bg.cv=null}}
-function bgApply(id){id=BGS[id]?id:'';if(_bg.id===id)return;_bg.id=id;bgStop();const root=document.documentElement;
+const bgOkImg=u=>typeof u==='string'&&u.length<2200000&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u);
+function bgApply(id){const img=typeof id==='string'&&id.slice(0,2)==='u:';id=(img||BGS[id])?id:'';if(_bg.id===id)return;_bg.id=id;bgStop();const root=document.documentElement;
  if(!id){root.removeAttribute('data-bg');return}
- bgCss();root.setAttribute('data-bg',id);
+ bgCss();
+ if(img){root.removeAttribute('data-bg');const my=id;
+  Promise.resolve(window.bgLoad?window.bgLoad(id.slice(2)):'').then(u=>{if(_bg.id!==my||!bgOkImg(u))return;const d=document.createElement('div');d.id='bgimgel';d.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:center/cover no-repeat url("'+u+'")';document.body.appendChild(d);_bg.cv=d;root.setAttribute('data-bg','img')}).catch(()=>{});return}
+ root.setAttribute('data-bg',id);
  const fx=BGS[id].fx;if(!fx||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
  const cv=document.createElement('canvas');cv.id='bgfx';cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none';document.body.appendChild(cv);_bg.cv=cv;
  const ctx=cv.getContext('2d'),R=Math.random;let W=0,H=0;
@@ -751,6 +755,12 @@ function bgApply(id){id=BGS[id]?id:'';if(_bg.id===id)return;_bg.id=id;bgStop();c
   else if(fx==='fire'){if(t>nextFw){nextFw=t+.7+R()*.9;const x=W*(.12+R()*.76),y=H*(.12+R()*.38),h=Math.floor(R()*360);for(let i=0;i<40;i++){const a=R()*6.283,v=50+R()*130;fw.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h:h})}}
    fw=fw.filter(q=>q.l>0);for(const q of fw){q.vy+=70*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt*.8;ctx.globalAlpha=Math.max(0,q.l);ctx.fillStyle='hsl('+q.h+',95%,65%)';ctx.beginPath();ctx.arc(q.x,q.y,2.2,0,6.283);ctx.fill()}ctx.globalAlpha=1}};
  _bg.raf=requestAnimationFrame(loop)}
+
+/* immagine caricata dall'admin: la scarico una volta e la tengo in memoria sul telefono */
+window.bgLoad=async id=>{try{id=String(id).replace(/[^a-z0-9]/gi,'');const k='uipbg_'+id;let v=null;try{v=localStorage.getItem(k)}catch(e){}
+ if(bgOkImg(v))return v;
+ const r=await fetch(fbBase()+'/status/bgimg_'+id+'.json',{cache:'no-store'});if(!r.ok)return '';v=await r.json();
+ if(bgOkImg(v)){try{Object.keys(localStorage).filter(x=>x.indexOf('uipbg_')===0).forEach(x=>localStorage.removeItem(x));localStorage.setItem(k,v)}catch(e){}return v}}catch(e){}return ''};
 
 (function(){
  const HAT_NATALE="<svg aria-hidden=\"true\" viewBox=\"0 0 100 80\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"hr\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff6a5c\"/><stop offset=\".45\" stop-color=\"#e3171f\"/><stop offset=\"1\" stop-color=\"#8d0b12\"/></linearGradient><radialGradient id=\"hw\" cx=\".4\" cy=\".3\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\".7\" stop-color=\"#eef2f6\"/><stop offset=\"1\" stop-color=\"#bfc9d4\"/></radialGradient></defs><path d=\"M13 56C14 26 36 8 63 11C79 13 90 25 92 42L88 56Z\" fill=\"url(#hr)\"/><path d=\"M20 50C23 30 38 16 58 14\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".38\" stroke-width=\"3.2\" stroke-linecap=\"round\"/><circle cx=\"92\" cy=\"44\" r=\"9\" fill=\"url(#hw)\"/><circle cx=\"89\" cy=\"41\" r=\"3\" fill=\"#fff\" opacity=\".8\"/><rect x=\"5\" y=\"50\" width=\"90\" height=\"21\" rx=\"10.5\" fill=\"url(#hw)\"/><path d=\"M12 66C30 71 70 71 88 66\" fill=\"none\" stroke=\"#a9b6c4\" stroke-opacity=\".55\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>",HAT_FESTA="<svg viewBox=\"0 0 100 80\" aria-hidden=\"true\"><defs><linearGradient id=\"pf\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffd84d\"/><stop offset=\".5\" stop-color=\"#ff9f1a\"/><stop offset=\"1\" stop-color=\"#d4640a\"/></linearGradient><radialGradient id=\"pw\" cx=\".4\" cy=\".3\" r=\".9\"><stop offset=\"0\" stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#c9d2dc\"/></radialGradient></defs><path d=\"M50 4L86 70H14Z\" fill=\"url(#pf)\"/><path d=\"M38 38L62 38L68 50L32 50Z\" fill=\"#e8267a\" opacity=\".85\"/><path d=\"M27 60L73 60L77 68L23 68Z\" fill=\"#2a8ee8\" opacity=\".85\"/><path d=\"M50 4L40 40\" stroke=\"#fff\" stroke-opacity=\".4\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"6\" r=\"6.5\" fill=\"url(#pw)\"/></svg>";
