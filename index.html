@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Highlander Friends</title>
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--tx:#14201a;--mu:#5d6b63;--ac:#1b8a4b;--on:#fff;--bd:#dfe5e0;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -313,7 +313,7 @@ function toast(t){let e=document.getElementById('toast');if(!e){e=document.creat
 function dec(t){try{let b=String(t).replace(/-/g,'+').replace(/_/g,'/');b+='='.repeat((4-b.length%4)%4);const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));
  const mk=(n,d,t,id)=>({name:String(n||'Partita'),id:id?String(id).replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||undefined:undefined,cfg:{deadline:d||'',teams:Array.isArray(t)&&t.length>1?t:null}});
  if(Array.isArray(o))return o.length?{games:o.map(x=>mk(x.n,x.d,x.t)),fb:'',rules:''}:null;
- if(o&&Array.isArray(o.g)&&o.g.length)return{games:o.g.map(x=>mk(x[0],x[1],x[2]?(o.t||[])[x[2]-1]:null,x[3])),fb:typeof o.f==='string'&&FBRE.test(o.f)?o.f.slice(0,200):'',rules:typeof o.r==='string'?o.r.slice(0,1500):'',h:typeof o.h==='string'&&/^[0-9a-f]{6,16}$/.test(o.h)?o.h:''};
+ if(o&&Array.isArray(o.g)&&o.g.length)return{games:o.g.map(x=>mk(x[0],x[1],x[2]?(o.t||[])[x[2]-1]:null,x[3])),fb:typeof o.f==='string'&&o.f.replace(/\/+$/,'')===FB_DEFAULT?FB_DEFAULT:'',rules:typeof o.r==='string'?o.r.slice(0,1500):'',h:typeof o.h==='string'&&/^[0-9a-f]{6,16}$/.test(o.h)?o.h:''};
  return null}catch(e){return null}}
 const codeOf=s=>{const m=String(s).match(/#jg([A-Za-z0-9_-]+)/)||String(s).match(/(?:^|\s)jg([A-Za-z0-9_-]{8,})(?=\s|$)/);return m?m[1]:null};
 const shortCode=v=>{const m=String(v||'').trim().toUpperCase().replace(/[\s-]/g,'');return /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}$/.test(m)?m:''};
