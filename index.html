@@ -232,7 +232,7 @@ const $=document.getElementById('app');
 const GSTEPS={
  reg:[['#rn','👤 <b>Tappa 1 · Scrivi il tuo nome.</b> Resta lo stesso per tutta la partita.'],
   ['#re','✉️ <b>Scrivi la tua email.</b> Non riceverai messaggi: ti serve solo se un giorno dimentichi la password. Scrivila giusta!'],
-  ['#rp','🔒 <b>Scegli una password di 6 numeri</b> (per esempio 482916) e ricordala.'],
+  ['#rp','🔒 <b>Scegli una password di 8 caratteri</b> (lettere e numeri, per esempio Gatto742) e ricordala.'],
   ['[data-a="rshow"]','👁 Tocca qui per vedere cosa hai scritto e non sbagliare.'],
   ['[data-a="reg"]','👆 <b>Tocca «Crea account».</b> Tornerai alla pagina principale e la guida continuerà da lì.'],
   ['[data-a="rmode"]','📱 Hai già un account (anche su un altro telefono)? Tocca qui per entrare con nome e password.']],
@@ -244,7 +244,7 @@ const GSTEPS={
  rec:[['#recinfo','🔑 <b>La password si cambia qui, in 3 mosse.</b> Non arriva nessuna email: basta scrivere quella usata in registrazione.'],
   ['#rn','👤 <b>1 · Scrivi il nome</b> con cui ti sei registrato.'],
   ['#re','✉️ <b>2 · Scrivi l’email</b> usata in registrazione: serve a confermare che sei tu.'],
-  ['#rp','🔒 <b>3 · Scegli una nuova password</b> (6 numeri). La vedi scritta, così non sbagli.'],
+  ['#rp','🔒 <b>3 · Scegli una nuova password</b> (8 caratteri, lettere e numeri). La vedi scritta, così non sbagli.'],
   ['[data-a="rrec"]','👆 <b>Tocca «Cambia password ed entra».</b> Poi entri da solo.'],
   ['[data-a="rmode"]','↩️ Ti sei ricordato la password? Torna all’accesso.']],
  gate:[['#hlpath','📍 Qui vedi a che punto sei: ogni tappa si spunta da sola.'],
@@ -412,10 +412,10 @@ function regScreen(){const m=regMode,lg=m==='login',rc=m==='rec',add=!!idGet();
  const hd=rc?'🔑 Recupera la password':lg?'👋 Entra con il tuo account':'📝 Tappa 1 · Crea il tuo account';
  const intro=rc?`<div class="nb" id="recinfo"><b>Hai dimenticato la password? Si cambia qui, in 3 mosse:</b><br>1️⃣ il tuo nome · 2️⃣ l’email usata in registrazione · 3️⃣ la nuova password.<br><span class="mu">Non arriva nessuna email: se l’email è quella giusta la password cambia subito e ti faccio entrare.</span></div>`
   :lg?`<p class="mu">Scrivi il nome e la password con cui ti sei registrato.</p>`
-  :`<p class="mu">Tre cose e sei dentro: <b>nome</b> (resta lo stesso per tutta la partita), <b>email</b> e <b>password</b> (6 numeri).</p><div class="nb">✉️ <b>Non riceverai nessuna email.</b> L’email serve solo se un giorno dimentichi la password: ti basterà riscriverla per sceglierne una nuova. Scrivila giusta e ricordala.</div>`;
+  :`<p class="mu">Tre cose e sei dentro: <b>nome</b> (resta lo stesso per tutta la partita), <b>email</b> e <b>password</b> (8 caratteri, lettere e numeri).</p><div class="nb">✉️ <b>Non riceverai nessuna email.</b> L’email serve solo se un giorno dimentichi la password: ti basterà riscriverla per sceglierne una nuova. Scrivila giusta e ricordala.</div>`;
  const f=`<input id="rn" maxlength="30" autocomplete="off" autocorrect="off" data-lpignore="true" data-1p-ignore placeholder="Il tuo nome" value="${esc(regDraft)}">`
   +(lg?'':`<input id="re" type="email" inputmode="email" name="hl-mail" autocomplete="off" data-lpignore="true" data-1p-ignore autocapitalize="off" spellcheck="false" maxlength="80" placeholder="${rc?'Email usata in registrazione':'Email (ti serve se dimentichi la password)'}" value="${esc(regEmail)}">`)
-  +`<input id="rp" class="${regShow?'':'pin'}" type="text" name="hl-pin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" inputmode="numeric" pattern="[0-9]*" maxlength="${lg?30:6}" placeholder="${rc?'Nuova password (6 numeri)':lg?'Password':'Password (6 numeri)'}" value="${esc(regPin)}"><button class="link" data-a="rshow">${regShow?'🙈 Nascondi la password':'👁 Mostra la password'}</button>`;
+  +`<input id="rp" class="${regShow?'':'pin'}" type="text" name="hl-pin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" inputmode="text" maxlength="${lg?30:20}" placeholder="${rc?'Nuova password (minimo 8 caratteri)':lg?'Password':'Password (minimo 8 caratteri)'}" value="${esc(regPin)}"><button class="link" data-a="rshow">${regShow?'🙈 Nascondi la password':'👁 Mostra la password'}</button>`;
  return `<div class="card big"><h2>${add?'➕ Nuovo profilo — ':''}${hd}</h2>${intro}${f}<button class="sel" data-a="${rc?'rrec':lg?'rlog':'reg'}">${rc?'Cambia password ed entra':lg?'Entra':'Crea account'}</button>${regMsg?`<div class="nb${/^(✅|Controllo)/.test(regMsg)?'':' w'}">${esc(regMsg)}</div>`:''}`
   +(lg?`<button class="fgt" data-a="rforgot">🔑 Password dimenticata?</button><button class="link" data-a="rmode">🆕 Prima volta? Crea un nuovo account</button>`:rc?`<button class="link" data-a="rmode">← Torna all’accesso</button>`:`<button class="link" data-a="rmode">📱 Ho già un account (anche su un altro dispositivo)</button>`)
   +(add?'<button class="link" data-a="addcancel">← Annulla</button>':'')+`</div>`}
@@ -573,7 +573,7 @@ function gotIn(){jcdDraft='';idMark(o=>{(o.cj=o.cj||{})[S.id]=joinTok||'1';if(o.
 
 /* ================= eventi ================= */
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.d)dt[d.dataset.d]=d.open},true);
-document.addEventListener('input',e=>{const i=e.target.id;if(i==='rn')regDraft=e.target.value;if(i==='mt')msgText=e.target.value;if(i==='jcd')jcdDraft=e.target.value;if(i==='rp'){if(regMode!=='login'&&/\D/.test(e.target.value))e.target.value=e.target.value.replace(/\D/g,'');regPin=e.target.value.slice(0,regMode==='login'?30:6)}if(i==='re')regEmail=e.target.value.trim().slice(0,80)});
+document.addEventListener('input',e=>{const i=e.target.id;if(i==='rn')regDraft=e.target.value;if(i==='mt')msgText=e.target.value;if(i==='jcd')jcdDraft=e.target.value;if(i==='rp'){if(regMode!=='login'&&/[^A-Za-z0-9]/.test(e.target.value))e.target.value=e.target.value.replace(/[^A-Za-z0-9]/g,'');regPin=e.target.value.slice(0,regMode==='login'?30:20)}if(i==='re')regEmail=e.target.value.trim().slice(0,80)});
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t&&(t.id==='rn'||t.id==='re'||t.id==='rp')){const b=document.querySelector('button[data-a="reg"],button[data-a="rlog"],button[data-a="rrec"]');if(b){e.preventDefault();t.blur();b.click()}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const q={jcd:'[data-a=joinc]'}[e.target.id];if(!q)return;const b=document.querySelector(q);if(b){e.preventDefault();b.click()}});
 document.addEventListener('click',async e=>{
@@ -583,7 +583,7 @@ document.addEventListener('click',async e=>{
  if(a==='reg'||a==='rlog'){const lg=a==='rlog',el=document.getElementById('rn'),n=cleanN(el&&el.value),pin=String(regPin||'').trim(),em=String(regEmail||'').trim().toLowerCase();regDraft=n;
   if(n.length<2){regMsg=lg?'Scrivi il nome con cui ti eri registrato.':'Scrivi il tuo nome (almeno 2 lettere).';render();return}
   if(!lg&&!EMRE.test(em)){regMsg='Scrivi un’email valida: serve a recuperare la password se la dimentichi.';render();return}
-  if(lg?(pin.length<1||pin.length>30):!/^\d{6}$/.test(pin)){regMsg=lg?'Inserisci la tua password.':'La password deve essere di 6 numeri (per esempio 482916).';render();return}
+  if(lg?(pin.length<1||pin.length>30):!/^[A-Za-z0-9]{8,20}$/.test(pin)){regMsg=lg?'Inserisci la tua password.':'La password deve avere almeno 8 caratteri, solo lettere e numeri (per esempio Gatto742).';render();return}
   regMsg=lg?'Controllo…':'Registrazione in corso…';render();
   const q=await gReg(n,pin,!lg,em),c=q.c;
   if(c===1){regMsg=lg?'❌ La password non è giusta. Riprova, oppure tocca il pulsante «🔑 Password dimenticata?» qui sotto: ti serve solo l’email usata in registrazione.':'❌ Nome già usato da un altro giocatore. Se sei tu, tocca «Ho già un account» e inserisci la tua password; altrimenti aggiungi cognome o iniziale.';render();return}
@@ -599,7 +599,7 @@ document.addEventListener('click',async e=>{
  if(a==='rrec'){const el=document.getElementById('rn'),n=cleanN(el&&el.value),em=String(regEmail||'').trim(),pw=String(regPin||'').trim();regDraft=n;
   if(n.length<2){regMsg='Scrivi il nome con cui ti eri registrato.';render();return}
   if(!EMRE.test(em)){regMsg='Scrivi l’email usata in registrazione.';render();return}
-  if(!/^\d{6}$/.test(pw)){regMsg='La nuova password deve essere di 6 numeri (per esempio 482916).';render();return}
+  if(!/^[A-Za-z0-9]{8,20}$/.test(pw)){regMsg='La nuova password deve avere almeno 8 caratteri, solo lettere e numeri (per esempio Gatto742).';render();return}
   regMsg='Controllo…';render();
   const q=await gRecover(n,em,pw),c=q.c;
   if(c===0){regMode='login';regEmail='';regMsg='✅ Password cambiata! Ti faccio entrare…';render();setTimeout(()=>{if(regMode==='login'&&/^✅/.test(regMsg)){const bt=document.querySelector('[data-a="rlog"]');if(bt)bt.click()}},700);return}
