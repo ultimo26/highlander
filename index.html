@@ -211,7 +211,7 @@ body{padding-left:8px;padding-right:8px;max-width:600px}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Highlander">
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
-try{const V='2026-12-20-a';if(localStorage.getItem('hlver')!==V){localStorage.setItem('hlver',V);if(window.caches)caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))).then(()=>location.reload())}}catch(e){}})</script>
+try{const V='2026-12-21-a';if(localStorage.getItem('hlver')!==V){localStorage.setItem('hlver',V);if(window.caches)caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))).then(()=>location.reload())}}catch(e){}})</script>
 </head>
 <body>
 <div class="hd"><h1><span class="bwrap"><canvas id="ball3d" width="176" height="176" role="img" aria-label="Pallone"></canvas><span id="bdeco" class="bdeco" aria-hidden="true"></span></span><span class="ttl"><span id="ttli">Highlander Friends</span></span></h1><div class="hdb"><button id="thm" type="button" aria-label="Cambia tema"></button><button id="ntb" type="button" aria-label="Notifiche e suoni"></button></div></div>
@@ -343,9 +343,12 @@ const IDK='uipid',IDS='uipids';let idsMem=null;
 function idsGet(){let o=null;try{o=JSON.parse(lget(IDS))}catch(e){}if(!o||!Array.isArray(o.list))o=idsMem&&Array.isArray(idsMem.list)?idsMem:{cur:'',list:[]};return o}
 function idsPut(o){idsMem=o;lset(IDS,JSON.stringify(o))}
 function idGet(){const o=idsGet(),r=o.list.find(x=>x&&x.rid===o.cur)||o.list.find(x=>x&&x.n&&x.rid);return r&&r.n&&r.rid?r:null}
-function idPut(r){const o=idsGet(),i=o.list.findIndex(x=>x.rid===r.rid);if(i>=0)o.list[i]=r;else o.list.push(r);o.cur=r.rid;idsPut(o)}
+function idPut(r){if(r&&r.n)oldAdd(r.n);const o=idsGet(),i=o.list.findIndex(x=>x.rid===r.rid);if(i>=0)o.list[i]=r;else o.list.push(r);o.cur=r.rid;idsPut(o)}
 function idMark(f,rid){const o=idsGet(),i=o.list.findIndex(x=>x.rid===(rid||(idGet()||{}).rid));if(i<0)return;f(o.list[i]);idsPut(o)}
-function rmProfile(rid){const o=idsGet();o.list=o.list.filter(x=>x.rid!==rid);o.cur=o.list[0]?o.list[0].rid:'';idsPut(o)}
+/* Elenco dei nomi già usati su questo dispositivo: resta anche se il profilo viene rimosso (solo i nomi, mai le password) */
+function oldGet(){const a=ljson('uipold',[]);return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x):[]}
+function oldAdd(n){n=cleanN(n);if(!n)return;const a=oldGet().filter(x=>x.toLowerCase()!==n.toLowerCase());a.unshift(n);lset('uipold',JSON.stringify(a.slice(0,12)))}
+function rmProfile(rid){const o=idsGet();try{const q=o.list.find(x=>x.rid===rid);if(q&&q.n)oldAdd(q.n)}catch(e){}o.list=o.list.filter(x=>x.rid!==rid);o.cur=o.list[0]?o.list[0].rid:'';idsPut(o)}
 /* migrazione dalle versioni precedenti (un solo profilo) */
 (function(){if(idsGet().list.length)return;
  try{const r=JSON.parse(lget(IDK));if(r&&r.n&&r.rid){idPut(r);localStorage.removeItem(IDK);return}}catch(e){}
@@ -413,7 +416,9 @@ function regScreen(){const m=regMode,lg=m==='login',rc=m==='rec',add=!!idGet();
  const intro=rc?`<div class="nb" id="recinfo"><b>Hai dimenticato la password? Si cambia qui, in 3 mosse:</b><br>1️⃣ il tuo nome · 2️⃣ l’email usata in registrazione · 3️⃣ la nuova password.<br><span class="mu">Non arriva nessuna email: se l’email è quella giusta la password cambia subito e ti faccio entrare.</span></div>`
   :lg?`<p class="mu">Scrivi il nome e la password con cui ti sei registrato.</p>`
   :`<p class="mu">Tre cose e sei dentro: <b>nome</b> (resta lo stesso per tutta la partita), <b>email</b> e <b>password</b> (8 caratteri, lettere e numeri).</p><div class="nb">✉️ <b>Non riceverai nessuna email.</b> L’email serve solo se un giorno dimentichi la password: ti basterà riscriverla per sceglierne una nuova. Scrivila giusta e ricordala.</div>`;
- const f=`<input id="rn" maxlength="30" autocomplete="off" autocorrect="off" data-lpignore="true" data-1p-ignore placeholder="Il tuo nome" value="${esc(regDraft)}">`
+ const oldN=(lg||rc)?oldGet().filter(x=>x.toLowerCase()!==String(regDraft||'').toLowerCase()):[],
+  oldB=oldN.length?`<p class="mu" style="margin:6px 0 2px">Account già usati su questo dispositivo:</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">`+oldN.map(x=>`<button class="inl" data-a="oldn" data-n="${esc(x)}">👤 ${esc(x)}</button>`).join('')+`</div>`:'';
+ const f=oldB+`<input id="rn" maxlength="30" autocomplete="off" autocorrect="off" data-lpignore="true" data-1p-ignore placeholder="Il tuo nome" value="${esc(regDraft)}">`
   +(lg?'':`<input id="re" type="email" inputmode="email" name="hl-mail" autocomplete="off" data-lpignore="true" data-1p-ignore autocapitalize="off" spellcheck="false" maxlength="80" placeholder="${rc?'Email usata in registrazione':'Email (ti serve se dimentichi la password)'}" value="${esc(regEmail)}">`)
   +`<input id="rp" class="${regShow?'':'pin'}" type="text" name="hl-pin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" inputmode="text" maxlength="${lg?30:20}" placeholder="${rc?'Nuova password (minimo 8 caratteri)':lg?'Password':'Password (minimo 8 caratteri)'}" value="${esc(regPin)}"><button class="link" data-a="rshow">${regShow?'🙈 Nascondi la password':'👁 Mostra la password'}</button>`;
  return `<div class="card big"><h2>${add?'➕ Nuovo profilo — ':''}${hd}</h2>${intro}${f}<button class="sel" data-a="${rc?'rrec':lg?'rlog':'reg'}">${rc?'Cambia password ed entra':lg?'Entra':'Crea account'}</button>${regMsg?`<div class="nb${/^(✅|Controllo)/.test(regMsg)?'':' w'}">${esc(regMsg)}</div>`:''}`
@@ -594,7 +599,8 @@ document.addEventListener('click',async e=>{
   resetProf();regAdding=false;regPin='';regEmail='';regMode='new';regMsg='';regSt='';bindMsg='';bindCode=null;wantMsg='';lset('uipname',nn);
   okmsg=lg?'✅ Bentornato, '+nn:'✅ Account creato: benvenuto, '+nn+'! Ora invia l’iscrizione all’admin.';setTimeout(()=>{okmsg='';render()},8000);
   render();if(ready()){bindGame();poll()}return}
- if(a==='rshow'){regShow=!regShow;render();const e=document.getElementById('rp');if(e){e.focus()}return}
+ if(a==='oldn'){regDraft=cleanN(b.dataset.n);regMsg='';render();const e=document.getElementById('rp');if(e)e.focus();return}
+  if(a==='rshow'){regShow=!regShow;render();const e=document.getElementById('rp');if(e){e.focus()}return}
  if(a==='rforgot'){regMode='rec';regMsg='';regPin='';regShow=true;render();return}
  if(a==='rrec'){const el=document.getElementById('rn'),n=cleanN(el&&el.value),em=String(regEmail||'').trim(),pw=String(regPin||'').trim();regDraft=n;
   if(n.length<2){regMsg='Scrivi il nome con cui ti eri registrato.';render();return}
