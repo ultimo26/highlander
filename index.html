@@ -417,7 +417,7 @@ function regScreen(){const m=regMode,lg=m==='login',rc=m==='rec',add=!!idGet();
   :lg?`<p class="mu">Scrivi il nome e la password con cui ti sei registrato.</p>`
   :`<p class="mu">Tre cose e sei dentro: <b>nome</b> (resta lo stesso per tutta la partita), <b>email</b> e <b>password</b> (8 caratteri, lettere e numeri).</p><div class="nb">✉️ <b>Non riceverai nessuna email.</b> L’email serve solo se un giorno dimentichi la password: ti basterà riscriverla per sceglierne una nuova. Scrivila giusta e ricordala.</div>`;
  const oldN=(lg||rc)?oldGet().filter(x=>x.toLowerCase()!==String(regDraft||'').toLowerCase()):[],
-  oldB=oldN.length?`<p class="mu" style="margin:6px 0 2px">Account già usati su questo dispositivo:</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">`+oldN.map(x=>`<button class="inl" data-a="oldn" data-n="${esc(x)}">👤 ${esc(x)}</button>`).join('')+`</div>`:'';
+  oldB=oldN.length?`<p class="mu" style="margin:6px 0 2px">Account già usati su questo dispositivo:</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">`+oldN.map(x=>`<span style="display:inline-flex;gap:2px;align-items:center"><button class="inl" data-a="oldn" data-n="${esc(x)}">👤 ${esc(x)}</button><button class="inl" data-a="oldx" data-n="${esc(x)}" aria-label="Dimentica ${esc(x)} su questo dispositivo" title="Dimentica su questo dispositivo">✕</button></span>`).join('')+`</div>`:'';
  const f=oldB+`<input id="rn" maxlength="30" autocomplete="off" autocorrect="off" data-lpignore="true" data-1p-ignore placeholder="Il tuo nome" value="${esc(regDraft)}">`
   +(lg?'':`<input id="re" type="email" inputmode="email" name="hl-mail" autocomplete="off" data-lpignore="true" data-1p-ignore autocapitalize="off" spellcheck="false" maxlength="80" placeholder="${rc?'Email usata in registrazione':'Email (ti serve se dimentichi la password)'}" value="${esc(regEmail)}">`)
   +`<input id="rp" class="${regShow?'':'pin'}" type="text" name="hl-pin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" inputmode="text" maxlength="${lg?30:20}" placeholder="${rc?'Nuova password (minimo 8 caratteri)':lg?'Password':'Password (minimo 8 caratteri)'}" value="${esc(regPin)}"><button class="link" data-a="rshow">${regShow?'🙈 Nascondi la password':'👁 Mostra la password'}</button>`;
@@ -599,7 +599,8 @@ document.addEventListener('click',async e=>{
   resetProf();regAdding=false;regPin='';regEmail='';regMode='new';regMsg='';regSt='';bindMsg='';bindCode=null;wantMsg='';lset('uipname',nn);
   okmsg=lg?'✅ Bentornato, '+nn:'✅ Account creato: benvenuto, '+nn+'! Ora invia l’iscrizione all’admin.';setTimeout(()=>{okmsg='';render()},8000);
   render();if(ready()){bindGame();poll()}return}
- if(a==='oldn'){regDraft=cleanN(b.dataset.n);regMsg='';render();const e=document.getElementById('rp');if(e)e.focus();return}
+ if(a==='oldx'){const nm=cleanN(b.dataset.n);if(nm&&confirm('Dimenticare «'+nm+'» su questo dispositivo?\n\nL’account non viene cancellato dal database: sparisce solo da questo elenco.')){lset('uipold',JSON.stringify(oldGet().filter(x=>x.toLowerCase()!==nm.toLowerCase())));render()}return}
+  if(a==='oldn'){regDraft=cleanN(b.dataset.n);regMsg='';render();const e=document.getElementById('rp');if(e)e.focus();return}
   if(a==='rshow'){regShow=!regShow;render();const e=document.getElementById('rp');if(e){e.focus()}return}
  if(a==='rforgot'){regMode='rec';regMsg='';regPin='';regShow=true;render();return}
  if(a==='rrec'){const el=document.getElementById('rn'),n=cleanN(el&&el.value),em=String(regEmail||'').trim(),pw=String(regPin||'').trim();regDraft=n;
