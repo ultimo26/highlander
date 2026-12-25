@@ -211,7 +211,7 @@ body{padding-left:8px;padding-right:8px;max-width:600px}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Highlander">
 <script>if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
-try{const V='2026-12-21-a';if(localStorage.getItem('hlver')!==V){localStorage.setItem('hlver',V);if(window.caches)caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))).then(()=>location.reload())}}catch(e){}})</script>
+try{const V='2026-12-25-a';if(localStorage.getItem('hlver')!==V){localStorage.setItem('hlver',V);if(window.caches)caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))).then(()=>location.reload())}}catch(e){}})</script>
 </head>
 <body>
 <div class="hd"><h1><span class="bwrap"><canvas id="ball3d" width="176" height="176" role="img" aria-label="Pallone"></canvas><span id="bdeco" class="bdeco" aria-hidden="true"></span></span><span class="ttl"><span id="ttli">Highlander Friends</span></span></h1><div class="hdb"><button id="thm" type="button" aria-label="Cambia tema"></button><button id="ntb" type="button" aria-label="Notifiche e suoni"></button></div></div>
@@ -543,6 +543,7 @@ async function fbRS(){if(!ready())return;if(rsFor!==S.id){rsFor=S.id;rsClosed=fa
 function genSync(id,d){try{const g=(d&&d.gen)||0,m=ljson('uipgen',{}),was=m[id]||0;if(g===was)return false;m[id]=g;lset('uipgen',JSON.stringify(m));
  if(!S||S.id!==id)return false;const o=uall(),pre=S.name.toLowerCase()+'|';let ch=false;Object.keys(o).forEach(k=>{if(k.indexOf(pre)===0){delete o[k];ch=true}});if(ch)usave(o);draft.team='';return ch}catch(e){return false}}
 async function fbSt(){if(!ready())return;const id=S.id;try{const x=await fetch(fbBase()+'/status/'+id+'.json',{cache:'no-store'});if(!x.ok)return;const d=await x.json();let wiped=genSync(id,d);
+ if(d&&typeof d.ru==='string'&&S&&S.id===id){const v=d.ru.slice(0,1500);if(G.rules!==v){G.rules=v;save();wiped=true}}
  if(d&&typeof d.dl==='number'&&S&&S.id===id){const v=d.dl>0?new Date(d.dl).toISOString():'';if((S.cfg.deadline||'')!==v){S.cfg.deadline=v;save();wiped=true}}
  if(wiped||stFor!==id||JSON.stringify(d)!==JSON.stringify(stD)){stD=d;stFor=id;render()}}catch(e){}}
 /* Avvisi dell'admin a tutti */
